@@ -8,6 +8,7 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Polygon;
 import java.awt.RenderingHints;
+import java.util.ArrayList;
 import javax.swing.JPanel;
 
 public class PanelCiudad extends JPanel {
@@ -121,13 +122,17 @@ public class PanelCiudad extends JPanel {
         g.setStroke(new BasicStroke(6, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
         for (int i = 0; i < ventana.activaciones; i++) {
             Emergencia e = ventana.emergencias[i];
-            if (e != null && !e.terminada && e.ruta != null) {
-                Color c = Ciudad.COLOR[e.tipo];
-                g.setColor(new Color(c.getRed(), c.getGreen(), c.getBlue(), 180));
-                for (int k = 0; k < e.ruta.size() - 1; k++) {
-                    Vertice v1 = e.ruta.get(k);
-                    Vertice v2 = e.ruta.get(k + 1);
-                    g.drawLine(v1.x, v1.y, v2.x, v2.y);
+            if (e != null && !e.terminada) {
+                ArrayList<Vertice> rutaActual = e.ruta;
+                if (rutaActual != null) {
+                    Color c = Ciudad.COLOR[e.tipo];
+                    g.setColor(new Color(c.getRed(), c.getGreen(), c.getBlue(), 170));
+                    int off = (i - 1) * 3;
+                    for (int k = 0; k < rutaActual.size() - 1; k++) {
+                        Vertice v1 = rutaActual.get(k);
+                        Vertice v2 = rutaActual.get(k + 1);
+                        g.drawLine(v1.x + off, v1.y + off, v2.x + off, v2.y + off);
+                    }
                 }
             }
         }
@@ -187,23 +192,29 @@ public class PanelCiudad extends JPanel {
             String texto = "E" + e.id + " " + Ciudad.NOMBRE_EMERGENCIA[e.tipo] + " - " + e.estado;
             g.setFont(new Font("SansSerif", Font.BOLD, 11));
             int ancho = texto.length() * 6 + 6;
-            g.setColor(new Color(30, 30, 30, 210));
-            g.fillRoundRect(x - ancho / 2, y + 12, ancho, 16, 6, 6);
+            int yLabel = y + 12 + (i * 17);
+            g.setColor(new Color(30, 30, 30, 215));
+            g.fillRoundRect(x - ancho / 2, yLabel, ancho, 16, 6, 6);
             g.setColor(Color.WHITE);
-            g.drawString(texto, x - ancho / 2 + 4, y + 24);
+            g.drawString(texto, x - ancho / 2 + 4, yLabel + 12);
         }
 
         for (int i = 0; i < ventana.activaciones; i++) {
             Emergencia e = ventana.emergencias[i];
             if (e != null && !e.terminada && e.unidadVisible) {
+                int offX = (i - 1) * 7;
+                int offY = (i - 1) * 5;
+                int ux = e.unidadX + offX;
+                int uy = e.unidadY + offY;
+
                 g.setColor(Ciudad.COLOR[e.tipo]);
-                g.fillOval(e.unidadX - 10, e.unidadY - 10, 20, 20);
+                g.fillOval(ux - 10, uy - 10, 20, 20);
                 g.setColor(Color.WHITE);
                 g.setStroke(new BasicStroke(2));
-                g.drawOval(e.unidadX - 10, e.unidadY - 10, 20, 20);
+                g.drawOval(ux - 10, uy - 10, 20, 20);
                 g.setStroke(new BasicStroke(1));
                 g.setFont(new Font("SansSerif", Font.BOLD, 9));
-                g.drawString("E" + e.id, e.unidadX - 6, e.unidadY + 3);
+                g.drawString("E" + e.id, ux - 6, uy + 3);
             }
         }
     }

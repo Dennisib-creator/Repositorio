@@ -123,7 +123,7 @@ public class Grafo {
         }
     }
 
-    public ArrayList<Vertice> calcularRuta(Vertice origen, Vertice destino, int[] costoTotal) {
+    public synchronized ArrayList<Vertice> calcularRuta(Vertice origen, Vertice destino, int[] costoTotal) {
         ArrayList<Vertice> nodos = new ArrayList<>();
         Vertice aux = inicio;
         while (aux != null) {
@@ -192,6 +192,21 @@ public class Grafo {
         while (aux != null) {
             if (!aux.marca) return false;
             aux = aux.sig;
+        }
+        return true;
+    }
+
+    public boolean esFuertementeConexo() {
+        Vertice v = inicio;
+        while (v != null) {
+            limpiarMarcas();
+            profundidad(v, null);
+            Vertice check = inicio;
+            while (check != null) {
+                if (!check.marca) return false;
+                check = check.sig;
+            }
+            v = v.sig;
         }
         return true;
     }

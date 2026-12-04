@@ -41,25 +41,43 @@ public class Emergencia extends Thread {
         ventana.escribir(nombre + ": " + Ciudad.NOMBRE_EMERGENCIA[tipo] + " en el nodo " + ubicacion.nombre
                 + ". Buscando sede de " + Ciudad.NOMBRE_SERVICIO[tipo] + " con menor costo:");
 
-        // 1) Buscar sede más cercana por ruta
+        // 1) Seleccionar y reservar sede disponible con menor costo
         Sede elegida = null;
         ArrayList<Vertice> mejorRutaIda = null;
         int mejorCosto = Grafo.INFINITO;
 
-        for (Sede s : ciudad.sedes) {
-            if (s.tipo == tipo) {
-                int[] costo = new int[1];
-                ArrayList<Vertice> camino = grafo.calcularRuta(s.ubicacion, ubicacion, costo);
-                if (camino == null) {
-                    ventana.escribir("   " + s.nombre + " -> incidente: SIN RUTA");
-                } else {
-                    ventana.escribir("   " + s.nombre + " -> incidente: costo " + costo[0]);
-                    if (costo[0] < mejorCosto) {
-                        mejorCosto = costo[0];
-                        elegida = s;
-                        mejorRutaIda = camino;
+        synchronized (ciudad.sedes) {
+            // Primero busca entre las sedes disponibles del mismo tipo
+            for (Sede s : ciudad.sedes) {
+                if (s.tipo == tipo && s.disponible) {
+                    int[] costo = new int[1];
+                    ArrayList<Vertice> camino = grafo.calcularRuta(s.ubicacion, ubicacion, costo);
+                    if (camino != null) {
+                        ventana.escribir("   " + s.nombre + " (disponible) -> incidente: costo " + costo[0]);
+                        if (costo[0] < mejorCosto) {
+                            mejorCosto = costo[0];
+                            elegida = s;
+                            mejorRutaIda = camino;
+                        }
                     }
                 }
+            }
+            // Si todas estuvieran ocupadas (ej. 3 del mismo tipo), usa la más cercana de ese tipo
+            if (elegida == null) {
+                for (Sede s : ciudad.sedes) {
+                    if (s.tipo == tipo) {
+                        int[] costo = new int[1];
+                        ArrayList<Vertice> camino = grafo.calcularRuta(s.ubicacion, ubicacion, costo);
+                        if (camino != null && costo[0] < mejorCosto) {
+                            mejorCosto = costo[0];
+                            elegida = s;
+                            mejorRutaIda = camino;
+                        }
+                    }
+                }
+            }
+            if (elegida != null) {
+                elegida.disponible = false;
             }
         }
 
@@ -67,7 +85,7 @@ public class Emergencia extends Thread {
             estado = "SIN RUTA DE IDA";
             resultado = "No atendida: sin ruta de ida";
             ventana.escribir(nombre + ": ninguna sede puede llegar al incidente.");
-            esperar(3000);
+            esperar(2500);
         } else {
             sedeSalida = elegida.nombre;
             ventana.escribir(nombre + ": sale " + sedeSalida + " -> ruta: " + textoRuta(mejorRutaIda)
@@ -79,8 +97,14 @@ public class Emergencia extends Thread {
             ruta = null;
             estado = "Atendiendo";
             ventana.escribir(nombre + ": atendiendo en el nodo " + ubicacion.nombre + "...");
-            esperar(2500);
+            ventana.repintar();
+            esperar(2200);
             atendida = true;
+
+            // Libera la sede de salida para futuras emergencias
+            synchronized (ciudad.sedes) {
+                elegida.disponible = true;
+            }
 
             // 3) Regreso a sede más cercana
             estado = "Calculando regreso";
@@ -110,7 +134,7 @@ public class Emergencia extends Thread {
                 estado = "SIN RUTA DE REGRESO";
                 resultado = "Atendida, sin ruta de regreso";
                 ventana.escribir(nombre + ": no hay ruta de regreso a ninguna sede.");
-                esperar(2500);
+                esperar(2000);
             } else {
                 sedeRegreso = destino.nombre;
                 ventana.escribir(nombre + ": regresa a " + sedeRegreso + " -> ruta: "

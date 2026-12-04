@@ -71,7 +71,6 @@ public class VentanaPrincipal extends JFrame implements ActionListener {
 
         add(panel, BorderLayout.CENTER);
 
-        // Derecha: Bitácora usando DefaultListModel
         listModel = new DefaultListModel<>();
         listaBitacora = new JList<>(listModel);
         listaBitacora.setFont(new Font("Monospaced", Font.PLAIN, 12));
@@ -80,7 +79,6 @@ public class VentanaPrincipal extends JFrame implements ActionListener {
         scroll.setBorder(BorderFactory.createTitledBorder("Bitácora"));
         add(scroll, BorderLayout.EAST);
 
-        // Abajo: Historial (lista circular doble)
         JPanel abajo = new JPanel(new BorderLayout());
         abajo.setBorder(BorderFactory.createTitledBorder("Historial de emergencias (lista circular doble)"));
         JPanel botones = new JPanel(new FlowLayout(FlowLayout.LEFT));
@@ -160,7 +158,6 @@ public class VentanaPrincipal extends JFrame implements ActionListener {
         }
 
         int disponibles = 3 - activaciones;
-        // Genera entre 2 y 3 incidentes simultáneos al presionar el botón (o los restantes hasta 3)
         int cantidadCrear = (disponibles >= 2) ? (2 + azar.nextInt(disponibles - 1)) : 1;
 
         for (int k = 0; k < cantidadCrear; k++) {
@@ -184,7 +181,7 @@ public class VentanaPrincipal extends JFrame implements ActionListener {
             v = ciudad.obtenerVerticeAlAzar();
             libre = !ciudad.esSede(v);
             for (int i = 0; i < activaciones; i++) {
-                if (emergencias[i] != null && !emergencias[i].terminada && emergencias[i].ubicacion == v) {
+                if (emergencias[i] != null && emergencias[i].ubicacion == v) {
                     libre = false;
                 }
             }
@@ -217,6 +214,6 @@ public class VentanaPrincipal extends JFrame implements ActionListener {
     }
 
     public void repintar() {
-        panel.repaint();
+        SwingUtilities.invokeLater(() -> panel.repaint());
     }
 }

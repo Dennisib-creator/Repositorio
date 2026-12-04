@@ -51,7 +51,7 @@ public class Ciudad {
             else if (estilo == 1) crearMapaIslas(ZONAS_GTA[1]);
             else crearMapaBahia(ZONAS_GTA[2]);
 
-        } while (!grafo.esConexo());
+        } while (!grafo.esFuertementeConexo());
 
         crearSedes();
     }
@@ -194,9 +194,10 @@ public class Ciudad {
             aux = aux.sig;
         }
 
+        // Siempre crea 2 sedes por cada servicio (H1, H2, B1, B2, P1, P2)
+        // para que si ocurren 2 emergencias del mismo tipo salgan unidades distintas
         for (int tipo = 0; tipo < 3; tipo++) {
-            int cant = 1 + azar.nextInt(2);
-            for (int k = 1; k <= cant; k++) {
+            for (int k = 1; k <= 2; k++) {
                 Vertice elegido;
                 do {
                     elegido = todos.get(azar.nextInt(todos.size()));
