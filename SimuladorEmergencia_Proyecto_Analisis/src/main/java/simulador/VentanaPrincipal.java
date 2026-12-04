@@ -152,22 +152,28 @@ public class VentanaPrincipal extends JFrame implements ActionListener {
     }
 
     private void generarEmergencia() {
-        if (activaciones == 3) {
+        if (activaciones >= 3) {
             escribir("Límite alcanzado: solo se permiten 3 emergencias. No se creó otro incidente.");
             JOptionPane.showMessageDialog(this, "Ya se generaron las 3 emergencias permitidas.",
                     "Límite de emergencias", JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-        int tipo = azar.nextInt(3);
-        Vertice destino = elegirVerticeLibre();
-        activaciones++;
+        int disponibles = 3 - activaciones;
+        // Genera entre 2 y 3 incidentes simultáneos al presionar el botón (o los restantes hasta 3)
+        int cantidadCrear = (disponibles >= 2) ? (2 + azar.nextInt(disponibles - 1)) : 1;
 
-        Emergencia emergencia = new Emergencia(activaciones, tipo, destino, ciudad, historial, this);
-        emergencias[activaciones - 1] = emergencia;
+        for (int k = 0; k < cantidadCrear; k++) {
+            int tipo = azar.nextInt(3);
+            Vertice destino = elegirVerticeLibre();
+            activaciones++;
+
+            Emergencia emergencia = new Emergencia(activaciones, tipo, destino, ciudad, historial, this);
+            emergencias[activaciones - 1] = emergencia;
+            emergencia.start();
+        }
+
         lblContador.setText("   Emergencias generadas: " + activaciones + " / 3");
-
-        emergencia.start();
         panel.repaint();
     }
 

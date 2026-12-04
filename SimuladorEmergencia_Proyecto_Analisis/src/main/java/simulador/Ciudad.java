@@ -177,12 +177,12 @@ public class Ciudad {
         int peso = Math.max(20, dist / 2 + azar.nextInt(30));
 
         int sorteo = azar.nextInt(100);
-        if (sorteo < 70) {
-            grafo.agregarCalle(a, b, peso, true);
-        } else if (sorteo < 85) {
-            grafo.agregarCalle(a, b, peso, false);
+        if (sorteo < 30) {
+            grafo.agregarCalle(a, b, peso, true);   // 30% doble vía
+        } else if (sorteo < 65) {
+            grafo.agregarCalle(a, b, peso, false);  // 35% un sentido (a -> b)
         } else {
-            grafo.agregarCalle(b, a, peso, false);
+            grafo.agregarCalle(b, a, peso, false);  // 35% un sentido (b -> a)
         }
     }
 

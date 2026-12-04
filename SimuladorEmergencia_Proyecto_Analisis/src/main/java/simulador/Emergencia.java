@@ -79,7 +79,7 @@ public class Emergencia extends Thread {
             ruta = null;
             estado = "Atendiendo";
             ventana.escribir(nombre + ": atendiendo en el nodo " + ubicacion.nombre + "...");
-            esperar(2000);
+            esperar(2500);
             atendida = true;
 
             // 3) Regreso a sede más cercana
@@ -110,7 +110,7 @@ public class Emergencia extends Thread {
                 estado = "SIN RUTA DE REGRESO";
                 resultado = "Atendida, sin ruta de regreso";
                 ventana.escribir(nombre + ": no hay ruta de regreso a ninguna sede.");
-                esperar(2000);
+                esperar(2500);
             } else {
                 sedeRegreso = destino.nombre;
                 ventana.escribir(nombre + ": regresa a " + sedeRegreso + " -> ruta: "
@@ -148,7 +148,7 @@ public class Emergencia extends Thread {
         unidadVisible = true;
         ventana.repintar();
 
-        int pasos = 35;
+        int pasos = 45;
         for (int k = 0; k < camino.size() - 1; k++) {
             int x1 = camino.get(k).x;
             int y1 = camino.get(k).y;
@@ -158,7 +158,7 @@ public class Emergencia extends Thread {
                 unidadX = x1 + (x2 - x1) * p / pasos;
                 unidadY = y1 + (y2 - y1) * p / pasos;
                 ventana.repintar();
-                esperar(20);
+                esperar(22);
             }
         }
     }
